@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firestore Seed - Mapa Abierto</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body class="seed-page">
+
+    <header class="header nav-solid">
+        <a href="index.html" class="logo"><i class="fas fa-hiking"></i> Mapa Abierto</a>
+        <nav class="navbar">
+            <div id="nav-close" class="fas fa-times"></div>
+            <a href="index.html#home">home</a>
+            <a href="index.html#packages">packages</a>
+            <button class="logout-btn" id="logout-btn" title="Sign out">Sign out</button>
+        </nav>
+        <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+        </div>
+    </header>
+
+    <section class="seed-page page-head">
+        <div class="seed-card">
+            <h1 class="heading">Seed Firestore Data</h1>
+            <div id="config-check"></div>
+            <p>
+                This page uploads package data to the <code>packages</code> collection in Firestore.
+                Run it once after configuring your Firebase project. You must be signed in.
+            </p>
+
+            <button class="btn" id="seed-curated">Seed 6 Curated Packages</button>
+            <button class="btn" id="seed-delhi">Seed Delhi CSV Packages</button>
+            <button class="btn" id="seed-all">Seed Both</button>
+
+            <div class="seed-status" id="status"></div>
+        </div>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        const configBox = document.getElementById("config-check");
+        const statusEl = document.getElementById("status");
+        const seedCurated = document.getElementById("seed-curated");
+        const seedDelhi = document.getElementById("seed-delhi");
+        const seedAll = document.getElementById("seed-all");
+
+        if (isFirebaseConfigured()) {
+            configBox.className = "config-check ok";
+            configBox.innerHTML = "Firebase config detected. You can seed data.";
+        } else {
+            configBox.className = "config-check err";
+            configBox.innerHTML = "Firebase config is missing. Open <code>js/firebase-config.js</code> and paste your web app config first.";
+            seedCurated.disabled = true;
+            seedDelhi.disabled = true;
+            seedAll.disabled = true;
+        }
+
+        function setStatus(text, cls) {
+            statusEl.textContent = text;
+            statusEl.className = "seed-status" + (cls ? " " + cls : "");
+        }
+
+        async function requireSignedIn() {
+            await firebaseReady();
+            const user = getAuth().currentUser;
+            if (!user) {
+                setStatus("You are not signed in. Open login.html and sign in first.", "err");
+                throw new Error("not-authenticated");
+            }
+            return user;
+        }
+
+        function disable(flag) {
+            seedCurated.disabled = flag;
+            seedDelhi.disabled = flag;
+            seedAll.disabled = flag;
+        }
+
+        async function loadDelhiCsv() {
+            const res = await fetch("Delhi_Tour_Packages.csv");
+            if (!res.ok) throw new Error("Could not read Delhi_Tour_Packages.csv");
+            return await res.text();
+        }
+
+        async function runKinds(kinds) {
+            disable(true);
+            setStatus("");
+            try {
+                await requireSignedIn();
+                const db = getFirestore();
+                await db.collection("packages").limit(1).get();
+
+                let total = 0;
+
+                if (kinds.includes("curated")) {
+                    setStatus("Seeding curated packages...");
+                    const added = await seedPackages(buildCuratedPackages(), (a, t) =>
+                        setStatus("Curated: " + a + "/" + t + " uploaded..."));
+                    total += added;
+                }
+
+                if (kinds.includes("delhi")) {
+                    setStatus("Parsing Delhi_Tour_Packages.csv...");
+                    const csvText = await loadDelhiCsv();
+                    const docs = buildDelhiPackages(csvText);
+                    setStatus("Found " + docs.length + " Delhi packages. Uploading...");
+                    const added = await seedPackages(docs, (a, t) =>
+                        setStatus("Delhi CSV: " + a + "/" + t + " uploaded..."));
+                    total += added;
+                }
+
+                setStatus("Done! " + total + " packages uploaded to Firestore.", "ok");
+            } catch (err) {
+                if (err.message !== "not-authenticated") {
+                    setStatus("Seeding failed: " + (err.message || err) + " Check Firestore security rules.", "err");
+                }
+            } finally {
+                disable(false);
+            }
+        }
+
+        seedCurated.addEventListener("click", () => runKinds(["curated"]));
+        seedDelhi.addEventListener("click", () => runKinds(["delhi"]));
+        seedAll.addEventListener("click", () => runKinds(["curated", "delhi"]));
+
+        requireAuth();
+        bindLogoutButton("#logout-btn");
+    </script>
+</body>
+</html>

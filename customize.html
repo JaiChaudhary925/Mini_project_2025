@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customize Your Package - Mapa Abierto</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v2.1.6/css/unicons.css">
+</head>
+<body>
+
+    <div class="demo-banner" id="demo-banner" style="display:none;">
+        Firebase not configured yet - <a href="seed.html">read the setup guide</a>
+    </div>
+
+    <header class="header nav-solid">
+        <a href="index.html" class="logo"><i class="fas fa-hiking"></i> Mapa Abierto</a>
+        <nav class="navbar">
+            <div id="nav-close" class="fas fa-times"></div>
+            <a href="index.html#home">home</a>
+            <a href="index.html#category">Adventures</a>
+            <a href="index.html#packages">packages</a>
+            <a href="index.html#contact">contact</a>
+        </nav>
+        <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+            <div id="search-btn" class="fas fa-search"></div>
+            <button class="logout-btn" id="logout-btn" title="Sign out">Sign out</button>
+        </div>
+    </header>
+
+    <!-- Search Form -->
+    <div class="search-form">
+        <div id="close-search" class="fas fa-times"></div>
+        <form>
+            <input type="search" placeholder="Search here..." id="search-box">
+            <label for="search-box" class="fas fa-search"></label>
+        </form>
+    </div>
+
+    <!-- Customize Package -->
+    <section class="customize-package">
+        <h1 class="heading">Customize Your Own Package</h1>
+        <p class="customize-description">Tell us about your dream trip and we'll predict a precise, personalized price.</p>
+
+        <form class="customize-form" data-customize-form></form>
+
+        <div data-price-result style="display:none;">
+            <h3>Estimated Price: <span data-estimated-price></span></h3>
+            <div class="breakdown" data-breakdown></div>
+            <p>This is a predicted price based on your selections. Contact us for exact quotes!</p>
+            <p data-request-note style="font-size:1.3rem;color:#219150;"></p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <section class="footer">
+        <div class="box-container">
+
+            <div class="box">
+                <h3>Quick links</h3>
+                <a href="index.html#home">home</a>    
+                <a href="index.html#packages">packages</a>
+                <a href="#query">query</a>
+            </div>
+
+            <div class="box">
+                <h3>extra links</h3>
+                <a href="#contact">ask questions</a>
+                <a href="#">terms of use</a>
+                <a href="#">privacy policy</a>
+            </div>
+
+            <div class="box">
+                <h3>contact info</h3>
+                <a href="tel:+919876543210"><i class="fas fa-phone"></i> +91 9876543210</a>
+                <a href="mailto:contact@travelworld.in"><i class="fas fa-envelope"></i> contact@travelworld.in</a>
+                <a href="#"><i class="fas fa-map"></i> Mathura, India - 281001</a>
+            </div>
+
+            <div class="box">
+                <h3>follow us</h3>
+                <a><i class="fab fa-facebook-f"></i> facebook</a>
+                <a><i class="fab fa-instagram"></i> instagram</a>
+                <!-- <a><i class="fab fa-linkedin"></i> linkedin</a>
+                <a><i class="fab fa-github"></i> github</a> -->
+            </div>
+
+        </div>
+
+        <div class="credit">created by <span>yash srivastav</span> | all rights reserved!</div>
+    </section>
+
+    <button id="ctaTop" class="cta-top" title="Back to top">↑ Top</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/customize.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        const banner = document.getElementById("demo-banner");
+        if (banner && !isFirebaseConfigured()) banner.style.display = "block";
+
+        requireAuth();
+        bindLogoutButton("#logout-btn");
+
+        initCustomizeForm();
+    </script>
+
+</body>
+</html>

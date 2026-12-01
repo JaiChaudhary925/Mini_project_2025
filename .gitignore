@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
+.env
+.env.*
+!.env.example
+js/firebase-config.js
+!js/firebase-config.example.js
+*.log
+npm-debug.log*
+tmp/
+temp/
